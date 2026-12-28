@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FacelaBingo</title>
+<meta name="description" content="Calculadora de premios y tablero de bingo">
+<meta name="theme-color" content="#363636">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FacelaBingo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="theme.js"></script>
+<link rel="preload" href="fonts/syncopate-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="intro-tira"></div>
+  <div class="bolas"><i><b>2</b></i><i><b>0</b></i><i><b>2</b></i><i><b>7</b></i></div>
+  <div class="intro-nombre"><span>Facela</span><span>Bingo</span></div>
+</div>
+<header class="cabecera"><h1 class="logo" aria-label="FacelaBingo"><span>Facela</span><span>Bingo</span></h1></header>
+
+<div id="actualizar" class="aviso" role="status" hidden>
+  <span>Hay una versión nueva.</span>
+  <button type="button" class="boton" id="btn-actualizar">Actualizar</button>
+</div>
+
+<main>
+  <section id="premios" aria-labelledby="t-premios">
+    <h2 id="t-premios">Premios</h2>
+    <form id="form" class="panel" novalidate>
+      <div class="campo">
+        <label for="precio">Precio del cartón</label>
+        <div class="entrada"><input id="precio" name="precio" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="e-precio"><span>€</span></div>
+        <p class="error" id="e-precio"></p>
+      </div>
+      <fieldset class="campo">
+        <legend>Numeración de los cartones</legend>
+        <div class="dos">
+          <div><label for="desde">Desde el nº</label><div class="entrada"><input id="desde" name="desde" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="e-rango"></div></div>
+          <div><label for="hasta">Hasta el nº</label><div class="entrada"><input id="hasta" name="hasta" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="e-rango"></div></div>
+        </div>
+        <p class="error" id="e-rango"></p>
+      </fieldset>
+      <div class="campo">
+        <label for="cartones">Cartones vendidos</label>
+        <div class="paso">
+          <button type="button" class="boton" data-paso="-1" aria-label="Quitar un cartón">−</button>
+          <div class="entrada"><input id="cartones" name="cartones" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0" aria-describedby="e-cartones"></div>
+          <button type="button" class="boton" data-paso="1" aria-label="Añadir un cartón">+</button>
+        </div>
+        <p class="error" id="e-cartones"></p>
+        <p class="nota" id="n-cartones" hidden></p>
+      </div>
+      <fieldset class="campo">
+        <legend>Porcentajes</legend>
+        <div class="dos">
+          <div><label for="linea">Línea</label><div class="entrada"><input id="linea" name="linea" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="suma"><span>%</span></div></div>
+          <div><label for="bingo">Bingo</label><div class="entrada"><input id="bingo" name="bingo" inputmode="decimal" autocomplete="off" maxlength="6" aria-describedby="suma"><span>%</span></div></div>
+        </div>
+        <p id="suma" class="nota"></p>
+      </fieldset>
+    </form>
+    <div id="resultado" aria-live="polite"></div>
+  </section>
+
+  <section id="numeros" aria-labelledby="t-numeros" hidden>
+    <h2 id="t-numeros" class="oculto">Números</h2>
+    <div class="marcador">
+      <div class="tira"><p class="oculto" id="previos-titulo">Números anteriores, del más reciente al más antiguo</p><ol id="previos" aria-labelledby="previos-titulo"></ol></div>
+      <div class="marcador-info">
+        <p id="cuenta"></p>
+        <p id="botes" class="botes" hidden></p>
+      </div>
+      <div id="ultimo" class="ultimo-numero" role="status"></div>
+    </div>
+    <div id="tablero" class="tablero" role="group" aria-label="Números del 1 al 90"></div>
+    <div class="acciones">
+      <button type="button" class="boton" id="deshacer">Deshacer último</button>
+      <button type="button" class="boton" id="reiniciar">Reiniciar</button>
+      <button type="button" class="boton principal ancho" id="terminar">Terminar y guardar partida</button>
+    </div>
+    <details class="panel" id="orden"><summary>Todos, por orden de salida</summary><p id="orden-lista" class="secuencia"></p></details>
+  </section>
+
+  <section id="historial" aria-labelledby="t-historial" hidden>
+    <h2 id="t-historial">Historial</h2>
+    <div id="lista"></div>
+    <button type="button" class="boton peligro ancho" id="borrar-todo">Borrar todo el historial</button>
+  </section>
+
+  <section id="ajustes" aria-labelledby="t-ajustes" hidden>
+    <h2 id="t-ajustes">Ajustes</h2>
+    <div class="panel">
+      <fieldset class="campo"><legend>Aspecto</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="tema" value="auto"><span>Automático</span></label>
+          <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+          <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="campo"><legend>Tablero</legend>
+        <div class="segmentos">
+          <label><input type="radio" name="grandes" value="no"><span>Todo a la vista</span></label>
+          <label><input type="radio" name="grandes" value="si"><span>Números grandes</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <h3>Copia de seguridad</h3>
+    <div class="panel">
+      <p>Los datos están solo en este dispositivo. Guarda una copia en Archivos o envíatela para no perderlos.</p>
+      <div class="acciones">
+        <button type="button" class="boton" id="exportar">Exportar copia</button>
+        <button type="button" class="boton" id="importar">Importar copia</button>
+      </div>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+    <p class="nota" id="version"></p>
+  </section>
+</main>
+
+<nav class="pestanas" aria-label="Secciones">
+  <a href="#premios">Premios</a>
+  <a href="#numeros">Números</a>
+  <a href="#historial">Historial</a>
+  <a href="#ajustes">Ajustes</a>
+</nav>
+
+<div id="mensaje" class="mensaje" role="status" hidden></div>
+
+<dialog id="dialogo" aria-labelledby="d-titulo" aria-describedby="d-texto">
+  <form method="dialog">
+    <h2 id="d-titulo"></h2>
+    <p id="d-texto"></p>
+    <div class="acciones">
+      <button class="boton" value="no" id="d-no">Cancelar</button>
+      <button class="boton principal" value="si" id="d-si"></button>
+    </div>
+  </form>
+</dialog>
+<noscript>FacelaBingo necesita JavaScript.</noscript>
+</body>
+</html>
