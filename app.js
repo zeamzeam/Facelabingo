@@ -24,12 +24,6 @@ function persistir() {
   return false;
 }
 
-/* ---------- Animación de entrada ---------- */
-
-// Un toque la salta. Al acabar se retira de la página.
-$('intro').addEventListener('click', () => $('intro').classList.add('saltar'));
-$('intro').addEventListener('animationend', (e) => { if (e.target === $('intro')) $('intro').remove(); });
-
 /* ---------- Avisos y confirmaciones ---------- */
 
 let temporizador;
@@ -315,15 +309,12 @@ $('borrar-todo').addEventListener('click', async () => {
 
 function pintarAjustes() {
   const a = estado.ajustes;
-  window.ponerTema(a.tema);
-  document.querySelector(`[name=tema][value=${a.tema}]`).checked = true;
   document.querySelector(`[name=grandes][value=${a.grandes ? 'si' : 'no'}]`).checked = true;
 }
 
 $('ajustes').addEventListener('change', (e) => {
-  if (e.target.name === 'tema') estado.ajustes.tema = e.target.value;
-  else if (e.target.name === 'grandes') estado.ajustes.grandes = e.target.value === 'si';
-  else return;
+  if (e.target.name !== 'grandes') return;
+  estado.ajustes.grandes = e.target.value === 'si';
   persistir();
   pintar();
 });

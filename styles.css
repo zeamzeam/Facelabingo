@@ -7,25 +7,6 @@
   --amarillo: #efe766;
   --blanco: #fff;
 
-  color-scheme: light;
-  --fondo: #f3f3f0;
-  --texto: var(--carbon);
-  --suave: #5e5e5b;
-  --raya: #c9c9c4;
-  --campo: var(--blanco);
-  --borde: #84847f;
-  --marcado: var(--carbon);
-  --marcado-texto: var(--amarillo);
-  --fuerte: var(--carbon);
-  --fuerte-texto: var(--amarillo);
-  --error: #b01e14;
-
-  --titular: Syncopate, "Avenir Next", system-ui, sans-serif;
-  --izq: max(16px, env(safe-area-inset-left));
-  --der: max(16px, env(safe-area-inset-right));
-  --barra: calc(58px + env(safe-area-inset-bottom));
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
   --fondo: var(--carbon);
   --texto: var(--blanco);
@@ -38,6 +19,12 @@
   --fuerte: var(--amarillo);
   --fuerte-texto: var(--carbon);
   --error: #ffab9c;
+
+  --titular: Syncopate, "Avenir Next", system-ui, sans-serif;
+  --izq: max(16px, env(safe-area-inset-left));
+  --der: max(16px, env(safe-area-inset-right));
+  --barra: calc(58px + env(safe-area-inset-bottom));
+  --marcador: 172px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -118,10 +105,10 @@ label, legend { display: block; padding: 0; margin-bottom: 6px; font-weight: 600
 #numeros { padding-top: 0; }
 .marcador {
   display: grid; grid-template-columns: 52px 1fr; grid-template-rows: auto 1fr; column-gap: 16px;
-  height: 172px; margin: 0 calc(var(--der) * -1) 8px calc(var(--izq) * -1); padding: 0 var(--der) 14px var(--izq);
+  height: var(--marcador); margin: 0 calc(var(--der) * -1) 8px calc(var(--izq) * -1); padding: 0 var(--der) 14px var(--izq);
   background: var(--carbon); color: var(--blanco); border-bottom: 1px solid var(--raya);
 }
-.tira { grid-row: 1 / -1; background: var(--blanco); color: #111; height: 158px; }
+.tira { grid-row: 1 / -1; background: var(--blanco); color: #111; height: calc(var(--marcador) - 14px); }
 #previos { list-style: none; display: grid; grid-auto-rows: 1fr; grid-template-rows: repeat(5, 1fr); height: 100%; padding: 6px 0; text-align: center; font: 700 17px/1 var(--titular); }
 #previos li { display: grid; place-items: center; letter-spacing: -.04em; }
 #previos li:first-child { font-size: 21px; }
@@ -130,7 +117,8 @@ label, legend { display: block; padding: 0; margin-bottom: 6px; font-weight: 600
 .ultimo-numero { align-self: end; justify-self: end; font: 700 104px/.76 var(--titular); letter-spacing: -.07em; color: var(--amarillo); padding-right: .05em; }
 
 .tablero { display: grid; grid-template-columns: repeat(10, 1fr); margin: 0 calc(6px - var(--der)) 0 calc(6px - var(--izq)); border: solid var(--raya); border-width: 1px 0 0 1px; }
-.tablero button { height: 44px; padding: 0; border: solid var(--raya); border-width: 0 1px 1px 0; border-radius: 0; background: none; font-size: 19px; font-weight: 550; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* Las 9 filas ocupan el alto libre de cada iPhone, dejando a la vista «Deshacer». */
+.tablero button { height: clamp(38px, calc((100dvh - env(safe-area-inset-top) - var(--barra) - var(--marcador) - 134px) / 9), 60px); padding: 0; border: solid var(--raya); border-width: 0 1px 1px 0; border-radius: 0; background: none; font-size: 19px; font-weight: 550; font-variant-numeric: tabular-nums; cursor: pointer; }
 .tablero button[aria-pressed="true"] { background: var(--marcado); color: var(--marcado-texto); font-weight: 750; }
 .tablero button.ultimo { box-shadow: inset 0 0 0 3px var(--marcado), inset 0 0 0 5px var(--marcado-texto); }
 .tablero button:focus-visible { outline-offset: -3px; z-index: 1; }
@@ -175,48 +163,36 @@ dialog { width: min(420px, calc(100% - 32px)); padding: 24px 20px 20px; border: 
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 dialog h2 { font: 700 21px/1.3 system-ui, -apple-system, sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 10px; }
 
-/* Entrada: caen las bolas 2-0-2-7, aparece el nombre y sube el telón.
-   Es solo CSS, así que la app nunca se queda tapada aunque falle el JavaScript. */
-.intro {
-  --u: min(1vw, 1.2vh, 6px);
-  position: fixed; inset: 0; z-index: 10; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 9);
-  background: var(--carbon); cursor: pointer;
-  animation: telon .55s cubic-bezier(.7, 0, .3, 1) 3.1s both;
+/* Entrada (intro.js). Si el JavaScript fallara, se quita sola a los 6 segundos. */
+.intro { position: fixed; inset: 0; z-index: 10; overflow: hidden; cursor: pointer; animation: quitar .3s 6s both; }
+.intro-fondo { position: absolute; inset: 0; background: var(--carbon); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-escena {
+  --lado: min(80vw, 46vh, 520px);
+  --letra: min(14.6vw, 9vh, 96px);
+  position: absolute; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh;
 }
-.intro.saltar { animation-delay: 0s; }
-.intro-tira { position: absolute; top: 0; left: calc(var(--izq) + 4px); width: 36px; height: 24%; background: var(--blanco); transform-origin: top; animation: tira .5s cubic-bezier(.2, .8, .2, 1) both; }
-.bolas { display: flex; gap: calc(var(--u) * 2.5); }
-.bolas i { width: calc(var(--u) * 20); height: calc(var(--u) * 20); border-radius: 50%; background: var(--amarillo); display: grid; place-items: center; animation: caer 1.25s both; }
-.bolas b { width: 68%; height: 68%; border-radius: 50%; background: var(--blanco); color: #111; display: grid; place-items: center; font: 700 calc(var(--u) * 8.5)/1 var(--titular); padding-top: .06em; animation: girar 1.25s cubic-bezier(.2, .7, .3, 1) both; }
-.bolas i:nth-child(1), .bolas i:nth-child(1) b { animation-delay: .15s; }
-.bolas i:nth-child(2), .bolas i:nth-child(2) b { animation-delay: .4s; }
-.bolas i:nth-child(3), .bolas i:nth-child(3) b { animation-delay: .65s; }
-.bolas i:nth-child(4), .bolas i:nth-child(4) b { animation-delay: .9s; }
-.intro-nombre { font: 700 calc(var(--u) * 15.5)/1 var(--titular); text-transform: uppercase; letter-spacing: -.03em; }
-.intro-nombre span { display: block; width: fit-content; }
-.intro-nombre span:first-child { padding: .2em .22em .12em; background: var(--blanco); color: #111; animation: abrir .5s cubic-bezier(.2, .8, .2, 1) 1.55s both; }
-.intro-nombre span:last-child { margin: .16em 0 0 auto; color: var(--amarillo); animation: abrir .5s cubic-bezier(.2, .8, .2, 1) 1.8s both; }
-@keyframes telon { to { transform: translateY(-100%); visibility: hidden; } }
-@keyframes tira { from { transform: scaleY(0); } }
-@keyframes abrir { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes girar { from { transform: rotate(-300deg); } }
-@keyframes caer {
-  0% { transform: translateY(-90vh); animation-timing-function: cubic-bezier(.5, 0, 1, .7); }
-  38% { transform: none; animation-timing-function: cubic-bezier(0, .4, .5, 1); }
-  56% { transform: translateY(-90%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
-  74% { transform: none; animation-timing-function: cubic-bezier(0, .4, .5, 1); }
-  85% { transform: translateY(-22%); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
-  100% { transform: none; }
+.intro-hueco { width: var(--lado); height: var(--lado); flex: none; }
+.intro-nombre { visibility: hidden; font: 700 var(--letra)/1 var(--titular); text-transform: uppercase; letter-spacing: -.02em; }
+/* Mismas proporciones que .logo: al final aterriza justo encima. */
+.intro-nombre span { display: block; width: fit-content; padding: .24em .3em .18em; transform-origin: 0 0; }
+.intro-nombre span:first-child { background: var(--blanco); color: #111; }
+.intro-nombre span:last-child { margin-left: auto; padding-right: 0; color: var(--amarillo); overflow: hidden; }
+.intro-nombre i { display: inline-block; font-style: normal; }
+@media (orientation: landscape) {
+  .intro-escena { --lado: min(74vh, 42vw, 520px); --letra: min(7.4vw, 20vh, 110px); flex-direction: row; gap: 5vw; }
 }
-@keyframes fundir { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) {
-  .intro { animation: fundir .3s 1.4s both; }
-  .intro * { animation: none !important; }
-}
+@keyframes quitar { to { opacity: 0; visibility: hidden; } }
 
+/* iPhone bajos (SE) o Safari con sus barras a la vista */
+@media (max-height: 720px) {
+  :root { --marcador: 124px; }
+  .ultimo-numero { font-size: 72px; }
+  #previos { font-size: 14px; padding: 3px 0; }
+  #previos li:first-child { font-size: 17px; }
+}
 @media (max-width: 350px) {
-  .ultimo-numero { font-size: 96px; }
   .tablero button { font-size: 17px; }
   .pestanas a { font-size: 14px; margin-inline: 1px; }
 }

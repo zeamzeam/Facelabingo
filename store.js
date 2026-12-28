@@ -13,7 +13,7 @@ export const estadoInicial = () => ({
   formato: FORMATO,
   partida: partidaNueva(),
   historial: [],
-  ajustes: { tema: 'auto', grandes: false },
+  ajustes: { grandes: false },
 });
 
 const falla = (msg) => { throw new Error(msg); };
@@ -90,7 +90,7 @@ export function validar(x) {
       cantados: cantados(x.partida.cantados),
     },
     historial,
-    ajustes: { tema: ['auto', 'claro', 'oscuro'].includes(a.tema) ? a.tema : 'auto', grandes: a.grandes === true },
+    ajustes: { grandes: a.grandes === true },
   };
 }
 

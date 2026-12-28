@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FacelaBingo</title>
 <meta name="description" content="Calculadora de premios y tablero de bingo">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#363636">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,16 +15,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<script src="theme.js"></script>
 <link rel="preload" href="fonts/syncopate-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script type="module" src="intro.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <div id="intro" class="intro" aria-hidden="true">
-  <div class="intro-tira"></div>
-  <div class="bolas"><i><b>2</b></i><i><b>0</b></i><i><b>2</b></i><i><b>7</b></i></div>
-  <div class="intro-nombre"><span>Facela</span><span>Bingo</span></div>
+  <div class="intro-fondo"></div>
+  <canvas></canvas>
+  <div class="intro-escena">
+    <div class="intro-hueco"></div>
+    <div class="intro-nombre"><span>Facela</span><span><i>B</i><i>i</i><i>n</i><i>g</i><i>o</i></span></div>
+  </div>
 </div>
 <header class="cabecera"><h1 class="logo" aria-label="FacelaBingo"><span>Facela</span><span>Bingo</span></h1></header>
 
@@ -99,13 +103,6 @@
   <section id="ajustes" aria-labelledby="t-ajustes" hidden>
     <h2 id="t-ajustes">Ajustes</h2>
     <div class="panel">
-      <fieldset class="campo"><legend>Aspecto</legend>
-        <div class="segmentos">
-          <label><input type="radio" name="tema" value="auto"><span>Automático</span></label>
-          <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
-          <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
-        </div>
-      </fieldset>
       <fieldset class="campo"><legend>Tablero</legend>
         <div class="segmentos">
           <label><input type="radio" name="grandes" value="no"><span>Todo a la vista</span></label>
