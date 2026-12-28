@@ -8,6 +8,7 @@ const COLORES = [
   { bola: '#ffffff', disco: '#363636', numero: '#efe766' },
   { bola: '#6a6a68', disco: '#ffffff', numero: '#111111' },
 ];
+const CARBON = '#363636';
 const ANO = '2027';
 
 const limitar = (x) => Math.min(1, Math.max(0, x));
@@ -46,25 +47,7 @@ function iniciar(intro) {
   const letras = [...bingo.children];
   const logo = document.querySelector('.logo');
 
-  let W, H, escala, sitios, radioFinal, vuelo, brillo;
-
-  // Luz y sombra de la esfera: se dibuja una vez y se reutiliza en todas.
-  function crearBrillo(r) {
-    const c = document.createElement('canvas');
-    c.width = c.height = Math.ceil(r * 2);
-    const g = c.getContext('2d');
-    g.beginPath(); g.arc(r, r, r, 0, Math.PI * 2); g.clip();
-    const sombra = g.createRadialGradient(r * 0.72, r * 0.6, r * 0.2, r, r, r * 1.02);
-    sombra.addColorStop(0, 'rgba(0,0,0,0)');
-    sombra.addColorStop(0.62, 'rgba(0,0,0,.07)');
-    sombra.addColorStop(1, 'rgba(0,0,0,.5)');
-    g.fillStyle = sombra; g.fillRect(0, 0, 2 * r, 2 * r);
-    const luz = g.createRadialGradient(r * 0.62, r * 0.42, 0, r * 0.62, r * 0.42, r * 0.5);
-    luz.addColorStop(0, 'rgba(255,255,255,.75)');
-    luz.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = luz; g.fillRect(0, 0, 2 * r, 2 * r);
-    return c;
-  }
+  let W, H, escala, sitios, radioFinal, vuelo;
 
   function medir() {
     W = intro.clientWidth; H = intro.clientHeight;
@@ -73,7 +56,6 @@ function iniciar(intro) {
     const b = hueco.getBoundingClientRect();
     radioFinal = b.width * 0.243;
     sitios = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].map(([x, y]) => [b.left + b.width * x, b.top + b.height * y]);
-    brillo = crearBrillo(radioFinal * escala);
     // Distancia del nombre grande al logo de la cabecera.
     const previo = [facela.style.transform, bingo.style.transform];
     facela.style.transform = bingo.style.transform = '';
@@ -146,7 +128,9 @@ function iniciar(intro) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillText(b.texto, 0, cuerpo * 0.355);
     ctx.restore();
-    ctx.drawImage(brillo, x - r, y - r, 2 * r, 2 * r);
+    // Colores planos: un borde del color del fondo separa las bolas que se tocan.
+    ctx.strokeStyle = CARBON; ctx.lineWidth = Math.max(2, r * 0.05);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
   }
 
   let origen = null;
@@ -172,13 +156,13 @@ function iniciar(intro) {
     } else {
       if (!origen) estallar();
       const e = t - T.estallido;
-      // Destello y onda expansiva
-      const luz = 1 - tramo(e, 0, 0.32);
-      if (luz > 0) { ctx.globalAlpha = luz * luz; ctx.fillStyle = '#efe766'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-      const onda = tramo(e, 0, 0.7);
-      if (onda < 1) {
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = (1 - onda) * 34;
-        ctx.beginPath(); ctx.arc(origen.x, origen.y, frenar(onda) * Math.hypot(W, H) * 0.8, 0, Math.PI * 2); ctx.stroke();
+      // Onda expansiva: discos macizos, uno detrás de otro, hasta cubrir la pantalla.
+      const alcance = Math.hypot(W, H);
+      for (const [color, retraso] of [['#efe766', 0], ['#ffffff', 0.13], [CARBON, 0.2]]) {
+        const k = tramo(e, retraso, 0.5);
+        if (k <= 0 || e > 0.75) continue;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(origen.x, origen.y, frenar(k) * alcance, 0, Math.PI * 2); ctx.fill();
       }
       const heroes = bolas.filter((b) => b.heroe >= 0).sort((a, b) => a.heroe - b.heroe);
       for (const b of heroes) {
@@ -215,7 +199,6 @@ function iniciar(intro) {
         n.style.transform = `translate(${x * v}px, ${y * v + sacudida * (1 - v)}px) scale(${mezcla(1, s, v)}) ${extra}`;
       };
       const k = tramo(t, T.facela, 0.16);
-      facela.style.opacity = limitar(k * 2);
       const z = mezcla(2.6, 1, acelerar(k));
       mover(facela, 0, z === 1 ? '' : `translate(${(1 - z) * 50}%, ${(1 - z) * 50}%) scale(${z})`);
       mover(bingo, 1);

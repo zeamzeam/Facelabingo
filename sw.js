@@ -2,7 +2,7 @@
 // │ CAMBIA ESTE NÚMERO CADA VEZ QUE PUBLIQUES. Es lo que hace que │
 // │ los iPhone detecten que hay una versión nueva.                │
 // └──────────────────────────────────────────────────────────────┘
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 
 const PREFIJO = 'facelabingo-';
 const CACHE = PREFIJO + VERSION;
